@@ -155,7 +155,7 @@ bool Backpack::useItem(std::string name,Player& player) {
         {
             std::cout << "你拿起手机打开游戏当打手带着老板千万撤离 hp - 5 Money + 300 心情 - 5" << std::endl;
             player.spendHp(5,true);
-            player.earnMoney(200);
+            player.earnMoney(300);
             player.spendMood(5);
             if(player.getDead())
             {

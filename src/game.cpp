@@ -254,7 +254,7 @@ void Game::loadGame() {
     player.setThirst(j.value("thirst", 100));
     lotteryCd = j.value("lotteryCd", false);
     bank.setBalance(j.value("balance", 0));
-    player.setMood(j.value("mood", 100));
+    player.setMood(j.value("mood", 50));
     
     backpack.clear();
     if(j.contains("backpack") && j["backpack"].is_object()) {

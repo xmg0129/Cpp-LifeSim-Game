@@ -74,6 +74,16 @@ make run CXX=clang++ CFLAGS=-std=c++17 -j$(sysctl -n hw.ncpu)
 make run
 ```
 
+## 第三方依赖
+
+本项目使用以下开源软件：
+
+- [nlohmann/json](https://github.com/nlohmann/json)（JSON for Modern C++）v3.12.0
+  - 版权：Copyright (c) 2013-2025 Niels Lohmann
+  - 许可证：[MIT](https://github.com/nlohmann/json/blob/develop/LICENSE.MIT)
+  - 用途：JSON 解析与生成（存档读写）
+  - 许可证全文见 [`include/LICENSE.MIT`](include/LICENSE.MIT)
+
 ##
 
 注：本项目开发过程中使用了AI辅助部分代码编写。
