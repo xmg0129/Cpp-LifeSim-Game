@@ -1,6 +1,6 @@
-#include "../include/common.h"
-#include "../include/game.h"
-#include "../include/random.h"
+#include <common.h>
+#include <game.h>
+#include <random.h>
 #include <unistd.h>
 
 bool menu(Game& game) {
@@ -138,7 +138,10 @@ bool menu(Game& game) {
         }
         else if(input == "10")
         {
-            if(game.sendVersion() == true) {
+            if(game.sendVersion() == -1) {
+                std::cout << "网络或文件发生错误，请检查网络后重试" << std::endl;
+                
+            } else if(game.sendVersion()) {
                 std::cout << "发现新版本请前往:" << SERVER << "下载" << std::endl;
             }
             else

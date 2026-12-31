@@ -21,7 +21,7 @@ public:
     void nextDay();
     void saveGame();
     void loadGame();
-    bool sendVersion();
+    int sendVersion();
 };
 
 #endif

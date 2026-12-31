@@ -25,24 +25,24 @@
 
 ## 快速开始
 
-### 如未安装g++ curl git make请先安装:
+### 如未安装g++ git make请先安装:
 
 #### Android(Termux)环境安装命令:
 
 ```bash
-pkg install g++ curl git make
+pkg install g++ git make
 ```
 
 #### Linux环境安装命令(apt包管理为例):
 
 ```bash
-sudo apt install g++ curl git make
+sudo apt install g++ git make
 ```
 
 #### MacOS环境安装命令:
 
 ```bash
-brew install curl git make
+brew install git make
 xcode-select --install
 ```
 ### 克隆仓库
@@ -80,9 +80,15 @@ make run
 
 - [nlohmann/json](https://github.com/nlohmann/json)（JSON for Modern C++）v3.12.0
   - 版权：Copyright (c) 2013-2025 Niels Lohmann
-  - 许可证：[MIT](https://github.com/nlohmann/json/blob/develop/LICENSE.MIT)
-  - 用途：JSON 解析与生成（存档读写）
-  - 许可证全文见 [`include/LICENSE.MIT`](include/LICENSE.MIT)
+  - 许可证：[MIT](https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT)
+  - 用途：JSON 解析与生成
+  - 许可证全文见 [`LICENSES/nlohmann-json.MIT`](LICENSES/nlohmann-json.MIT)
+
+- [yhirose/cpp-httplib](https://github.com/yhirose/cpp-httplib)（A C++ header-only HTTP/HTTPS server and client library）v0.73.0
+  - 版权：Copyright (c) 2017 yhirose
+  - 许可证：[MIT](https://github.com/yhirose/cpp-httplib/blob/v0.73.0/LICENSE)
+  - 用途：发起HTTP/HTTPS请求
+  - 许可证全文见 [`LICENSES/yhirose-cpp-httplib.MIT`](LICENSES/yhirose-cpp-httplib.MIT)
 
 ##
 

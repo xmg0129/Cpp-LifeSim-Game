@@ -1,7 +1,7 @@
 CXX      ?= g++
-CXXFLAGS ?= -std=c++17 -O3 -Wall -Iinclude
-LDFLAGS  ?=
-LDLIBS   ?= -pthread -lcurl
+CXXFLAGS ?= -I./include -std=c++17 -O3 -Wall -DCPPHTTPLIB_OPENSSL_SUPPORT
+LDFLAGS  ?= -s
+LDLIBS   ?= -pthread -lssl -lcrypto
 
 TARGET   := game
 BUILD    := build

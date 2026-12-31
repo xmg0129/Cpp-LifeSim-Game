@@ -1,6 +1,6 @@
-#include "../include/common.h"
-#include "../include/backpack.h"
-#include "../include/player.h"
+#include <common.h>
+#include <backpack.h>
+#include <player.h>
 
 const std::unordered_map<std::string, int>& Backpack::getAllItems() const {
     return packet;

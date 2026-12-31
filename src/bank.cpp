@@ -1,6 +1,6 @@
-#include "../include/common.h"
-#include "../include/bank.h"
-#include "../include/player.h"
+#include <common.h>
+#include <bank.h>
+#include <player.h>
 
 void Bank::deposit(double amount,Player& player) {
     if(amount <= 0) {

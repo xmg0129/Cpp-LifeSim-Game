@@ -1,14 +1,16 @@
-#include "../include/common.h"
-#include "../include/game.h"
-#include "../include/player.h"
-#include "../include/bank.h"
-#include "../include/backpack.h"
-#include "../include/random.h"
-#include "../include/json.hpp"
-#include <curl/curl.h>
+#include <common.h>
+#include <game.h>
+#include <player.h>
+#include <bank.h>
+#include <backpack.h>
+#include <random.h>
+#include <json.hpp>
 #include <fstream>
+#include <httplib.h>
 #include <unistd.h>
 #include <cstdio>
+
+using json = nlohmann::json;
 
 int Game::work() {
     int a = random(400,600);
@@ -41,7 +43,7 @@ int Game::work() {
 }
 
 void Game::familyResult(std::string m,int z) {
-
+    
     std::cout
             << "你出生了" << std::endl
             << "你是个男孩" << std::endl
@@ -96,40 +98,36 @@ void Game::nextDay() {
     randomEvent();
 }
 
-bool Game::sendVersion() {
-    CURL* curl = curl_easy_init();
-    if (!curl) return false;
+int Game::sendVersion() {
+    json j;
     
-    std::string body;
-    curl_easy_setopt(curl, CURLOPT_URL, SERVER_API.c_str());
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION,
-        +[](void* data, size_t size, size_t nmemb, void* userp) -> size_t {
-            auto* out = static_cast<std::string*>(userp);
-            out->append(static_cast<char*>(data), size * nmemb);
-            return size * nmemb;
-        });
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 5L);
-    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    httplib::Client cli(HOST);
+    cli.set_connection_timeout(5);
+    auto res = cli.Get(VERSION_PATH);
     
-    CURLcode res = curl_easy_perform(curl);
-    curl_easy_cleanup(curl);
-    
-    if (res != CURLE_OK) return false;
-    
-    while (!body.empty() && (body.back() == '\n' || body.back() == '\r'))
-        body.pop_back();
+    if(res && res->status == 200) {
+        std::string content = res->body;
         
-    return body != VERSION_DISPLAY;
+        json::parse(content);
+        
+        if(j.value("version", "") == "") return -1;
+        
+        if(j.value("version", "") == VERSION_DISPLAY) return 1;
+        else return 0;
+        
+    }
+    
+    return -1;
+    
 }
 
 void Game::randomEvent() {
     int ra = random(1,100);
     if(ra == 1)
     {
-        std::cout << "你运气超好在路边免费抽奖抽中了10万元" << std::endl;
+        std::cout << "你运气超好在路边免费抽奖抽中了10万元心情加20" << std::endl;
         player.earnMoney(100000);
-        player.earnMood(7);
+        player.earnMood(20);
     }
     else
     {
@@ -140,16 +138,16 @@ void Game::randomEvent() {
               case 4:
               case 5:
               case 6:
-                  std::cout << "你走在马路上，捡到了100块钱" << std::endl;
-                  player.earnMood(1);
+                  std::cout << "你走在马路上，捡到了100块钱心情加4" << std::endl;
+                  player.earnMood(4);
                   player.earnMoney(100);
                   break;
               case 7:
               case 8:
               case 9:
               case 10:
-                  std::cout << "你一出门就踩到了一坨狗屎，你觉得倒霉透了" << std::endl;
-                  player.spendMood(1);
+                  std::cout << "你一出门就踩到了一坨狗屎，你觉得倒霉透了心情减10" << std::endl;
+                  player.spendMood(10);
                   break;
               case 11:
               case 12:
@@ -157,12 +155,14 @@ void Game::randomEvent() {
               case 14:
               case 15:
               case 16:
-                  std::cout << "你走在马路上，突然被一颗石子绊倒了";
+                  std::cout << "你走在马路上，突然被一颗石子绊倒了心情减1";
                   player.spendMood(1);
                   if(player.getMoney() == 0)
                   {
-                      std::cout << "因为你没有钱买创可贴所以减少5的血量" << std::endl;
+                      std::cout << "因为你没有钱买创可贴所以减少5的血量心情减30" << std::endl;
                       player.spendHp(5);
+                      player.spendMood(30);
+                      
                   }
                   else
                   {
@@ -174,19 +174,20 @@ void Game::randomEvent() {
               case 18:
               case 19:
               case 20:
-                  std::cout << "你刚一回到家，就发现自己的钱包不见了扣除500块" << std::endl;
-                  player.spendMood(3);
+                  std::cout << "你刚一回到家，就发现自己的钱包不见了扣除500块心情减8" << std::endl;
+                  player.spendMood(8);
                   player.spendMoney(500);
                   break;
               default:
                   std::cout << "今天无事发生" << std::endl;
                   break;
+                  
+              
         }
+        
     }
     
 }
-
-using json = nlohmann::json;
 
 void Game::saveGame() {
     json j;
@@ -205,6 +206,8 @@ void Game::saveGame() {
         bag[item.first] = item.second;
     }
     j["backpack"] = bag;
+    
+    j["version"] = VERSION_DISPLAY;
     
     std::ofstream f("saveGame.json");
     f << j.dump(4);
@@ -243,7 +246,7 @@ void Game::loadGame() {
     try {
         file >> j;
     } catch(...) {
-        std::cout << "存档读取失败，该存档无法使用-_-" << std::endl;
+        std::cout << "存档读取失败，该存档已无法使用 -_-" << std::endl;
         return;
     }
     
@@ -263,7 +266,10 @@ void Game::loadGame() {
         }
     }
     
-    j["version"] = VERSION_DISPLAY;
+    if(j.value("version", "存档好像有点旧了") == "存档好像有点旧了" || j.value("version", "存档好像有点旧了") != VERSION_DISPLAY) {
+        std::cout << "该版本与当前版本不同可能存在一些冲突" << std::endl;
+        
+    }
     
     /*if(!file)
     {
@@ -294,8 +300,7 @@ void Game::loadGame() {
     
 }
 
-void Game::lottery()
-{
+void Game::lottery() {
     int a = random(1,20);
     long long b = 5000000;
     int input;
