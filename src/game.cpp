@@ -103,16 +103,17 @@ int Game::sendVersion() {
     
     httplib::Client cli(HOST);
     cli.set_connection_timeout(5);
+    cli.set_read_timeout(5);
     auto res = cli.Get(VERSION_PATH);
     
     if(res && res->status == 200) {
         std::string content = res->body;
         
-        json::parse(content);
+        j = json::parse(content);
         
         if(j.value("version", "") == "") return -1;
         
-        if(j.value("version", "") == VERSION_DISPLAY) return 1;
+        if(j.value("version", "") != VERSION_DISPLAY) return 1;
         else return 0;
         
     }
